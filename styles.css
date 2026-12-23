@@ -3646,3 +3646,44 @@ img.map-root-mark {
   .to-top { bottom: calc(22px + env(safe-area-inset-bottom)); }
   .main { padding-bottom: env(safe-area-inset-bottom); }
 }
+
+
+/* ---------- mobile: category filter as a select (very long chip row removed on phones) ---------- */
+.cat-select-control {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--dim);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.cat-select-control .select-wrap { flex: 1; min-width: 0; }
+.cat-select-control select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 30px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: none;
+  background: #0f0f12;
+  color: var(--text-soft);
+  font-size: 12px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  text-overflow: ellipsis;
+}
+@media (max-width: 760px) {
+  .module-controls {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .category-pills { display: none; }
+  .cat-select-control { display: inline-flex; flex: 1 1 0; }
+  .sort-control { flex: 0 0 auto; gap: 4px; }
+  .sort-control select { min-width: 96px; }
+}

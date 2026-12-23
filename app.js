@@ -646,6 +646,13 @@
       selected[value] = route.sort === value ? " selected" : "";
     });
 
+    // 手机端的分类筛选：用原生下拉框代替长长的横向标签行
+    var catOptions = '<option value="">全部分类（' + num(module.articleCount) + '）</option>' +
+      (module.categories || []).map(function (cat) {
+        return '<option value="' + esc(cat.id) + '"' + (route.cat === cat.id ? " selected" : "") + '>' +
+          esc(cat.name) + '（' + num(cat.count) + '）</option>';
+      }).join("");
+
     var content = list.length
       ? '<div class="article-grid">' + list.map(articleCard).join("") + "</div>"
       : '<div class="empty-state"><span class="empty-icon">' +
@@ -681,6 +688,9 @@
       '<div class="category-pills" aria-label="分类筛选">' +
       pillHtml +
       "</div>" +
+      '<label class="cat-select-control"><span>分类</span><span class="select-wrap"><select data-cat-select aria-label="分类筛选">' +
+      catOptions +
+      "</select></span></label>" +
       '<label class="sort-control"><span>排序</span><span class="select-wrap"><select data-sort aria-label="排序方式">' +
       '<option value="latest"' +
       selected.latest +
@@ -1638,10 +1648,18 @@
       });
       view.addEventListener("change", function (event) {
         var select = event.target.closest("[data-sort]");
-        if (!select) return;
-        var route = state.route;
-        if (!route || route.name !== "module") return;
-        location.hash = moduleHash(route.moduleId, route.cat, select.value);
+        if (select) {
+          var route = state.route;
+          if (!route || route.name !== "module") return;
+          location.hash = moduleHash(route.moduleId, route.cat, select.value);
+          return;
+        }
+        var catSelect = event.target.closest("[data-cat-select]");
+        if (catSelect) {
+          var route2 = state.route;
+          if (!route2 || route2.name !== "module") return;
+          location.hash = moduleHash(route2.moduleId, catSelect.value || null, route2.sort);
+        }
       });
     }
 
