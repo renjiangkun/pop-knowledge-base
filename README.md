@@ -89,3 +89,16 @@ python scripts/build_kb.py
 - **Android 安装**：点页面里的「安装到手机主屏幕」按钮（或 Chrome 菜单 →「安装应用」）。
 - **iPhone 安装**：用 Safari 打开 → 底部「分享」→「添加到主屏幕」。
 - **更新发布**：重新生成数据后 `git push` 到 main 分支；如果内容变了，请修改 `sw.js` 里 `SW_BUILD` 的值（运行 `python bump_sw.py` 可自动改），Service Worker 会自动换新缓存。
+
+## 十、自动同步（GitHub Actions）与手动检查更新
+
+- **每日自动检索**：`.github/workflows/daily-sync.yml` 每天 UTC 01:30（北京时间 09:30）在 GitHub 上运行，重新抓官网目录树和所有文章正文，并重建 `data/kb-data.js`：
+  - 官网**新增**的文章 → 自动加入
+  - 官网**修改**的文章 → 正文/日期/摘要自动更新
+  - 官网**删减**的文章 → 自动移除
+  - 新出现的图片 → 自动下载为本地 WebP，并生成目录缩略图
+  - 有变化时自动提交并推送，GitHub Pages 随后重新发布
+  - 也可以在 GitHub → Actions → daily-sync → Run workflow 手动触发
+- **每次打开自动对齐**：PWA 每次打开都会从网络拉最新数据（Service Worker 对 kb-data.js 走 network-first，`cache: no-store`），同时页面会静默对比 `data/sync_info.json` 的 `sync_time`，发现更新会自动重载一次。
+- **手动「检查更新」按钮**：左侧栏底部的「检查更新（手动检索）」按钮。点击后会读取服务器上的 `sync_info.json` 并与本地 `meta.syncTime` 比较：有新版本就提示并重新加载；没有就提示「已是最新版本」。
+- **目录预览图**：文章卡片（目录）会显示该文章正文中的**第一张图片**生成的 480px 缩略图（`assets/thumbs/`，888 篇有图文章带封面）；没有图片的文章仍使用占位符。

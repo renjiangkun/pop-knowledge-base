@@ -83,4 +83,69 @@
   if (navigator.storage && navigator.storage.persist) {
     try { navigator.storage.persist().catch(function () {}); } catch (e) {}
   }
+
+
+  // ---------- 手动/自动检查更新 ----------
+  var checkBtn = document.getElementById("checkUpdateBtn");
+  function currentSyncTime() {
+    try { return (window.__ML_KB__ && window.__ML_KB__.meta && window.__ML_KB__.meta.syncTime) || ""; }
+    catch (e) { return ""; }
+  }
+
+  async function fetchRemoteSyncInfo() {
+    var res = await fetch("data/sync_info.json?ts=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  }
+
+  if (checkBtn) {
+    checkBtn.addEventListener("click", async function () {
+      var oldText = checkBtn.innerHTML;
+      checkBtn.disabled = true;
+      checkBtn.textContent = "正在检查更新…";
+      try {
+        var info = await fetchRemoteSyncInfo();
+        var cur = currentSyncTime();
+        var latest = info.sync_time || "";
+        if (latest && latest !== cur) {
+          var go = window.confirm(
+            "发现新版本（官网内容已更新）\n\n" +
+            "当前数据：" + (cur || "未知") + "\n" +
+            "最新数据：" + latest + "\n\n" +
+            "是否立即加载最新内容？");
+          if (go) {
+            var u = new URL(location.href);
+            u.searchParams.set("_u", Date.now());
+            location.replace(u.toString());
+            return;
+          }
+        } else {
+          window.alert("已是最新版本\n\n数据同步时间：" + (cur || latest));
+        }
+      } catch (err) {
+        window.alert("检查更新失败：当前可能离线，或网络异常。\n" + (err && err.message ? err.message : err));
+      } finally {
+        checkBtn.disabled = false;
+        checkBtn.innerHTML = oldText;
+      }
+    });
+  }
+
+  // 每次打开/登录时：静默对比一下服务器上的同步时间，有更新就自动重载一次
+  async function autoCheckOnOpen() {
+    try {
+      var info = await fetchRemoteSyncInfo();
+      var latest = info.sync_time || "";
+      var cur = currentSyncTime();
+      if (latest && cur && latest !== cur) {
+        var key = "pop-kb-auto-reload";
+        if (sessionStorage.getItem(key) !== latest) {
+          sessionStorage.setItem(key, latest);
+          location.reload();
+        }
+      }
+    } catch (e) { /* 离线：忽略 */ }
+  }
+  window.addEventListener("load", function () { setTimeout(autoCheckOnOpen, 1500); });
+
 })();

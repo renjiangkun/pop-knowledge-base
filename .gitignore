@@ -10,4 +10,4 @@ app.ico
 启动.bat
 data/image_urls.json
 data/image_map.json
-data/image_failed.json
+scripts/__pycache__/
