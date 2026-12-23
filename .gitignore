@@ -1,4 +1,4 @@
-﻿_details_cache.json
+_details_cache.json
 build.log
 launcher.log
 profile/
@@ -11,4 +11,3 @@ app.ico
 data/image_urls.json
 data/image_map.json
 scripts/__pycache__/
-.github/
