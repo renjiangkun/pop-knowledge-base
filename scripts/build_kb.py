@@ -349,26 +349,6 @@ def clean_summary(desc, plain):
 def strip_tags(s):
     return re.sub(r"<[^>]+>", " ", s or "")
 
-THUMB_DIR = os.path.join(BASE, "assets", "thumbs")
-os.makedirs(THUMB_DIR, exist_ok=True)
-
-def make_thumb(rel_src):
-    """first in-article image -> small preview thumbnail for the listing cards"""
-    name = os.path.basename(rel_src)
-    out_rel = "assets/thumbs/" + name
-    out_abs = os.path.join(BASE, out_rel)
-    if os.path.exists(out_abs) and os.path.getsize(out_abs) > 0:
-        return out_rel
-    try:
-        im = Image.open(os.path.join(BASE, rel_src))
-        w, h = im.size
-        if w > 480:
-            im = im.resize((480, max(1, int(h * 480.0 / w))), Image.LANCZOS)
-        im.save(out_abs, "WEBP", quality=68, method=4)
-        return out_rel
-    except Exception:
-        return rel_src
-
 articles = []
 now_iso = datetime.datetime.now().isoformat(timespec="seconds")
 for a in all_articles:
@@ -391,8 +371,6 @@ for a in all_articles:
         dt = datetime.datetime.now()
     date = dt.strftime("%Y-%m-%d")
     summary = clean_summary(rec.get("desc"), plain)
-    _m = re.search(r'<img[^>]+src="(assets/images/[^"]+)"', content)
-    cover = make_thumb(_m.group(1)) if _m else ""
     article = {
         "id": a["mid"] + ":" + a["kid"],
         "title": rec.get("name") or a["title"],
@@ -406,7 +384,7 @@ for a in all_articles:
         "moduleId": a["mid"],
         "categoryId": a["catId"],
         "categoryName": a["catName"],
-        "cover": cover,
+        "cover": "",
         "content": content,
         "toc": [],
         "videos": [],

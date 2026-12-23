@@ -9,7 +9,7 @@
  * 发布新数据时把 SW_BUILD 改成新值（scripts/bump_sw.py 会自动做），
  * 浏览器检测到 sw.js 变化后会装新缓存并清掉旧的 pop-core-* 缓存。
  */
-const SW_BUILD = "pop-kb-20261223-121759";
+const SW_BUILD = "pop-kb-20261223-205613";
 const CORE_CACHE = "pop-core-" + SW_BUILD;
 const IMG_CACHE = "pop-images-v1";
 
@@ -88,7 +88,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   // 1) 图片：缓存优先，按需缓存（看过才离线可用）
-  if (url.pathname.indexOf("/assets/images/") !== -1 || url.pathname.indexOf("/assets/thumbs/") !== -1) {
+  if (url.pathname.indexOf("/assets/images/") !== -1) {
     event.respondWith((async () => {
       const cache = await caches.open(IMG_CACHE);
       const hit = await cache.match(request);
