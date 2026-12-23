@@ -1,9 +1,9 @@
 {
- "sync_time": "2026-12-23 20:03:08",
+ "sync_time": "2026-12-23 20:10:21",
  "date": "2026-12-23",
- "mode": "incremental",
- "articles": 1143,
+ "mode": "full",
+ "articles": 1144,
  "categories": 77,
- "words": 2819594,
- "new_details": 1
+ "words": 2821601,
+ "new_details": 1144
 }
