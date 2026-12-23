@@ -11,3 +11,4 @@ app.ico
 data/image_urls.json
 data/image_map.json
 scripts/__pycache__/
+.github/
