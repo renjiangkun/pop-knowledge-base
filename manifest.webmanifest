@@ -1,0 +1,35 @@
+{
+  "id": "./index.html",
+  "name": "TikTok Shop POP 知识库",
+  "short_name": "POP 知识库",
+  "description": "美国 / 东南亚 · 跨境规则中心与跨境功能指南 —— 可搜索、可离线阅读的 TikTok Shop POP 知识库。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "categories": ["education", "business", "productivity"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "知识总览",
+      "short_name": "总览",
+      "url": "./index.html#/home",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "搜索知识库",
+      "short_name": "搜索",
+      "url": "./index.html#/search",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

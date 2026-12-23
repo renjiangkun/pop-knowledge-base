@@ -1,0 +1,13 @@
+﻿_details_cache.json
+build.log
+launcher.log
+profile/
+profile2/
+profile3/
+*.exe
+POPLauncher.cs
+app.ico
+启动.bat
+data/image_urls.json
+data/image_map.json
+data/image_failed.json

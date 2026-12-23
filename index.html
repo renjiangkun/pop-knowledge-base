@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="TikTok Shop POP 知识库离线版：美国 / 东南亚 · 跨境规则中心与跨境功能指南，支持模块切换、知识地图与全文搜索。">
+  <title>TikTok Shop POP 知识库 · 离线知识库</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="POP 知识库">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#appMain">跳到主要内容</a>
+
+  <div class="app" id="app">
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button"
+                aria-label="打开知识模块导航" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+
+        <a class="brand" href="#/home" aria-label="TikTok Shop POP 知识库首页">
+          <img class="brand-mark" src="assets/logo.png" alt="" width="36" height="36">
+          <span class="brand-copy">
+            <strong>TikTok Shop</strong>
+            <span>POP 知识库</span>
+          </span>
+        </a>
+
+        <div class="search-shell" id="searchShell" role="search">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </span>
+          <label class="sr-only" for="searchInput">搜索知识库</label>
+          <input id="searchInput" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="搜索文章、分类或关键词…" aria-label="搜索知识库"
+                 aria-controls="searchPanel" aria-expanded="false">
+          <span class="search-kbd" aria-hidden="true">/</span>
+          <button class="search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+          <div class="search-panel" id="searchPanel" aria-label="搜索建议" hidden></div>
+        </div>
+
+        <div class="topbar-meta" aria-label="离线库状态">
+          <span class="offline-dot" aria-hidden="true"></span>
+          <span>本地离线</span>
+          <span class="meta-sep" aria-hidden="true"></span>
+          <span id="topStats">加载中</span>
+        </div>
+      </div>
+      <div class="topbar-progress" id="topbarProgress" hidden aria-hidden="true"></div>
+    </header>
+
+    <div class="layout">
+      <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="知识库导航">
+        <div class="sidebar-inner">
+          <nav class="nav-section" aria-label="知识模块">
+            <p class="nav-label"><span>知识模块</span><span class="nav-label-en">MODULES</span></p>
+            <a class="nav-home" id="navHome" href="#/home">
+              <span class="nav-home-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="6" cy="12" r="2.4"></circle>
+                  <circle cx="18" cy="6" r="2.4"></circle>
+                  <circle cx="18" cy="18" r="2.4"></circle>
+                  <path d="M8.2 11.1 15.7 7M8.2 12.9l7.5 4"></path>
+                </svg>
+              </span>
+              <span class="nav-home-copy">
+                <strong>知识总览</strong>
+                <span>从知识地图开始</span>
+              </span>
+              <span class="nav-home-arrow" aria-hidden="true">→</span>
+            </a>
+            <div class="module-cards" id="moduleCards"></div>
+          </nav>
+
+          <div class="sidebar-divider" aria-hidden="true"></div>
+
+          <div class="nav-section nav-cats" id="sidebarCats" hidden></div>
+
+          <div class="sidebar-spacer"></div>
+
+          <div class="sidebar-note">
+            <span class="note-mark" aria-hidden="true">i</span>
+            <div>
+              <strong>关于这个离线库</strong>
+              <p>内容整理自 TikTok Shop 跨境学习中心公开页面（美国 / 东南亚 · 规则中心与功能指南），可离线浏览，每日自动同步。</p>
+            </div>
+          </div>
+
+          <button class="install-btn" id="installBtn" type="button" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path>
+            </svg>
+            安装到手机主屏幕
+          </button>
+        </div>
+      </aside>
+
+      <main class="main" id="appMain" tabindex="-1">
+        <div class="view-root" id="view"></div>
+      </main>
+    </div>
+
+    <button class="to-top" id="toTop" type="button" aria-label="回到顶部" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5M6 11l6-6 6 6"></path>
+      </svg>
+    </button>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true"
+         aria-label="图片预览" hidden>
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭图片预览">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+      <img id="lightboxImg" alt="">
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">这个离线知识库需要启用 JavaScript 才能浏览，请在浏览器设置中允许 JavaScript 后重新打开。</div>
+  </noscript>
+
+  <script src="data/kb-data.js"></script>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>
