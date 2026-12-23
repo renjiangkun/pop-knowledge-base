@@ -82,17 +82,104 @@
     ARTICLE_MAP[article.id] = article;
     article._title = String(article.title || "").toLowerCase();
     article._summary = String(article.summary || "").toLowerCase();
-    article._body = String(article.searchText || "").toLowerCase();
-    article._hay = [
-      article.title,
-      article.summary,
-      article.categoryName,
-      MODULE_MAP[article.moduleId] ? MODULE_MAP[article.moduleId].name : "",
-      article.searchText,
-    ]
-      .join("\n")
-      .toLowerCase();
   });
+
+  // ---- 懒加载：正文按模块拆分在 data/content-<moduleId>.js ----
+  var contentState = {};
+  var contentWaiters = {};
+  var searchIndexReady = false;
+  var allContentLoading = false;
+
+  function loadingView(message) {
+    return (
+      '<section class="view"><div class="empty-state"><span class="empty-icon">' +
+      ico("search") +
+      "</span><h2>" +
+      esc(message) +
+      "</h2><p>首次打开需要下载这部分内容，之后会缓存在本机，下次秒开。</p></div></section>"
+    );
+  }
+
+  function attachModuleContent(moduleId) {
+    var pack = window.__POP_CONTENT__ && window.__POP_CONTENT__[moduleId];
+    if (!pack) return false;
+    KB.articles.forEach(function (article) {
+      if (article.moduleId === moduleId && !article.content) {
+        article.content = pack[article.id] || "";
+      }
+    });
+    return true;
+  }
+
+  function loadModuleContent(moduleId, done) {
+    if (contentState[moduleId] === "loaded") { if (done) done(null); return; }
+    if (contentWaiters[moduleId]) { if (done) contentWaiters[moduleId].push(done); return; }
+    contentWaiters[moduleId] = done ? [done] : [];
+    contentState[moduleId] = "loading";
+    var script = document.createElement("script");
+    script.src = "data/content-" + encodeURIComponent(moduleId) + ".js";
+    script.onload = function () {
+      var ok = attachModuleContent(moduleId);
+      contentState[moduleId] = ok ? "loaded" : "error";
+      var cbs = contentWaiters[moduleId] || [];
+      contentWaiters[moduleId] = null;
+      cbs.forEach(function (cb) { try { cb(ok ? null : new Error("content missing")); } catch (e) {} });
+    };
+    script.onerror = function () {
+      contentState[moduleId] = "error";
+      var cbs = contentWaiters[moduleId] || [];
+      contentWaiters[moduleId] = null;
+      cbs.forEach(function (cb) { try { cb(new Error("content load failed")); } catch (e) {} });
+    };
+    document.head.appendChild(script);
+  }
+
+  function allContentLoaded() {
+    return KB.modules.every(function (m) { return contentState[m.id] === "loaded"; });
+  }
+
+  function loadAllContent(done) {
+    var ids = KB.modules.map(function (m) { return m.id; });
+    var remain = ids.length, firstErr = null;
+    ids.forEach(function (id) {
+      loadModuleContent(id, function (err) {
+        if (err && !firstErr) firstErr = err;
+        remain -= 1;
+        if (remain === 0) done(firstErr);
+      });
+    });
+  }
+
+  function htmlToText(html) {
+    return String(html || "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function ensureSearchIndex() {
+    if (searchIndexReady) return;
+    KB.articles.forEach(function (article) {
+      if (article._hay !== undefined) return;
+      var st = article.searchText || htmlToText(article.content || "");
+      article.searchText = st;
+      article._body = st.toLowerCase();
+      article._hay = [
+        article.title,
+        article.summary,
+        article.categoryName,
+        MODULE_MAP[article.moduleId] ? MODULE_MAP[article.moduleId].name : "",
+        st,
+      ].join("\n").toLowerCase();
+    });
+    searchIndexReady = true;
+  }
 
   var state = {
     route: null,
@@ -296,6 +383,7 @@
   function searchArticles(query, restrictedModule, tokens) {
     var terms = tokens || tokenize(query);
     if (!terms.length) return [];
+    ensureSearchIndex();
     var results = [];
     KB.articles.forEach(function (article) {
       if (restrictedModule && restrictedModule !== "all" && article.moduleId !== restrictedModule) return;
@@ -1044,6 +1132,41 @@
       setSearchValue(route.q || "");
     } else if (route.name === "home" || route.name === "module") {
       setSearchValue("");
+    }
+
+    var view = $("#view");
+    if (!view) return;
+
+    if (route.name === "article") {
+      var wanted = ARTICLE_MAP[route.id];
+      if (wanted && wanted.content === undefined) {
+        var wm = wanted.moduleId;
+        var cst = contentState[wm];
+        if (cst === "error") {
+          view.innerHTML = loadingView("正文加载失败，请联网后刷新重试");
+          state.route = route; updateSidebar(route); updateDocumentTitle(route); updateScrollUi();
+          return;
+        }
+        if (cst === "loading") {
+          view.innerHTML = loadingView("正在加载正文…");
+          state.route = route; updateSidebar(route); updateDocumentTitle(route); updateScrollUi();
+          return;
+        }
+        view.innerHTML = loadingView("正在加载正文…");
+        state.route = route; updateSidebar(route); updateDocumentTitle(route); updateScrollUi();
+        loadModuleContent(wm, function () { renderFromHash(); });
+        return;
+      }
+    }
+
+    if (route.name === "search" && String(route.q || "").trim() && !allContentLoaded()) {
+      view.innerHTML = loadingView("正在加载全文搜索索引…");
+      state.route = route; updateSidebar(route); updateDocumentTitle(route); updateScrollUi();
+      if (!allContentLoading) {
+        allContentLoading = true;
+        loadAllContent(function () { allContentLoading = false; renderFromHash(); });
+      }
+      return;
     }
 
     var html;

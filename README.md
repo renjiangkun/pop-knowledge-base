@@ -102,3 +102,11 @@ python scripts/build_kb.py
 - **每次打开自动对齐**：PWA 每次打开都会从网络拉最新数据（Service Worker 对 kb-data.js 走 network-first，`cache: no-store`），同时页面会静默对比 `data/sync_info.json` 的 `sync_time`，发现更新会自动重载一次。
 - **手动「检查更新」按钮**：左侧栏底部的「检查更新（手动检索）」按钮。点击后会读取服务器上的 `sync_info.json` 并与本地 `meta.syncTime` 比较：有新版本就提示并重新加载；没有就提示「已是最新版本」。
 - **目录预览图**：已按需求撤掉「第一张图作缩略图」功能（2026-12-23）。目录卡片恢复为文字占位图。
+
+## 十一、加载速度优化（2026-12-23）
+
+- `data/kb-data.js` 从 22.2MB 拆成 **0.88MB 轻量索引**（模块/分类/标题/摘要/日期等）；
+- 文章正文拆到 4 个模块文件 `data/content-us-rules.js` / `content-us-guide.js` / `content-sea-rules.js` / `content-sea-guide.js`，**点开文章时才加载对应模块**；
+- 全文搜索索引改为**首次搜索时**才构建（从正文 HTML 生成，不再在数据里重复存一份 searchText）；
+- Service Worker 改为：kb-data 与正文 **缓存优先**（不再每次打开都联网下载 22MB），页面导航网络优先，图片按需缓存；
+- 结果：首屏只下 ~0.88MB 索引，第二次以后基本秒开。

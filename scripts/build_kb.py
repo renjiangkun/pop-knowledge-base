@@ -390,13 +390,23 @@ for a in all_articles:
         "videos": [],
         "attachments": [],
         "imageCount": content.count("<img"),
-        "searchText": " ".join([rec.get("name") or a["title"], summary, a["catName"],
-                                " ".join(a["path"]), strip_tags(content)]),
         "sourceUrl": URL.format(id=a["kid"]),
         "hasBody": bool(content),
         "pathLabel": " / ".join(a["path"]),
     }
     articles.append(article)
+
+# ---- 拆分正文：kb-data.js 只留轻量索引；每篇文章正文放进 data/content-<moduleId>.js ----
+content_packs = {}
+for art in articles:
+    mid = art["moduleId"]
+    content_packs.setdefault(mid, {})[art["id"]] = art.pop("content")
+for mid, pack in content_packs.items():
+    cjs = ('window.__POP_CONTENT__ = window.__POP_CONTENT__ || {};\n' +
+           'window.__POP_CONTENT__[' + json.dumps(mid) + '] = ' +
+           json.dumps(pack, ensure_ascii=False) + ';\n')
+    io.open(os.path.join(DATA_DIR, "content-" + mid + ".js"), "w", encoding="utf-8").write(cjs)
+log("content split: " + ", ".join(f"{k}={len(v)}" for k, v in content_packs.items()))
 
 # module / category updatedAt from articles
 from collections import defaultdict
