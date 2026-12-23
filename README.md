@@ -76,3 +76,16 @@ python scripts/build_kb.py
 - 58 张图片源站已失效（签名过期），保留远程 URL 作为回退；断网时这些图显示不出来，其余全部本地。
 - 77 篇文章官网本身没有富文本正文（仅有图片或空正文），保持提示「查看官网原文」。
 - 每次「启动同步」仍只需几秒；若官网新增文章，新文章的图片会自动下载并本地化。
+
+## 九、PWA / GitHub Pages（手机主屏幕应用）
+
+- 在线地址：**https://renjiangkun.github.io/pop-knowledge-base/**
+- 源码仓库：https://github.com/renjiangkun/pop-knowledge-base
+
+支持 Android（Chrome / Edge）与 iPhone（Safari）的「添加到主屏幕」：安装后以独立 App 窗口打开（standalone），可离线使用。
+
+- 首次打开会把核心文件（HTML / 样式 / 脚本 / data/kb-data.js / 图标）预缓存进 Service Worker。
+- 文章里的图片按需缓存：你查看过的文章图片，断网也能看；没看过的图片第一次打开时需要联网。
+- **Android 安装**：点页面里的「安装到手机主屏幕」按钮（或 Chrome 菜单 →「安装应用」）。
+- **iPhone 安装**：用 Safari 打开 → 底部「分享」→「添加到主屏幕」。
+- **更新发布**：重新生成数据后 `git push` 到 main 分支；如果内容变了，请修改 `sw.js` 里 `SW_BUILD` 的值（运行 `python bump_sw.py` 可自动改），Service Worker 会自动换新缓存。
