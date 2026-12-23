@@ -78,6 +78,14 @@
         console.warn("[PWA] service worker registration failed:", err);
       });
     });
+
+    // 新版本 Service Worker 接管时自动刷新一次，避免新旧缓存混用
+    var swRefreshed = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (swRefreshed) return;
+      swRefreshed = true;
+      window.location.reload();
+    });
   }
 
   if (navigator.storage && navigator.storage.persist) {
