@@ -9,7 +9,7 @@
  * 发布新数据时把 SW_BUILD 改成新值（scripts/bump_sw.py 会自动做），
  * 浏览器检测到 sw.js 变化后会装新缓存并清掉旧的 pop-core-* 缓存。
  */
-const SW_BUILD = "pop-kb-20261223-201027";
+const SW_BUILD = "pop-kb-20261223-121759";
 const CORE_CACHE = "pop-core-" + SW_BUILD;
 const IMG_CACHE = "pop-images-v1";
 
