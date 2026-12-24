@@ -7,7 +7,7 @@
  *  - kb-data.js / content-*.js：缓存优先（不再每次打开都等网络）
  *  - 数据更新靠 SW_BUILD 变化（bump_sw.py）触发新缓存，旧缓存自动清理
  */
-const SW_BUILD = "pop-kb-20261223-225851";
+const SW_BUILD = "pop-kb-20261224-073644";
 const CORE_CACHE = "pop-core-" + SW_BUILD;
 const DATA_CACHE = "pop-data-" + SW_BUILD;
 const IMG_CACHE = "pop-images-v1";
